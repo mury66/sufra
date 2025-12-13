@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hungry/core/constants/app_colors.dart';
 import 'package:hungry/features/auth/view/signup_view.dart';
 import 'package:hungry/root/root.dart';
 import 'package:hungry/root/tst.dart';
@@ -19,6 +20,9 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Flutter Demo',
+      theme: ThemeData(
+        scaffoldBackgroundColor: AppColors.bg
+      ),
       home: Root(),
     );
   }

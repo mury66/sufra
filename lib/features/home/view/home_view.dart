@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gap/gap.dart';
-import 'package:hungry/core/constants/app_strings.dart';
-import 'package:hungry/shared/custom_text.dart';
-import 'package:hungry/shared/custom_tff.dart';
 
 import '../../../core/constants/app_colors.dart';
-
-
-
+import '../../../shared/custom_text.dart';
+import '../widgets/card_item.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -18,39 +14,67 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
-  final List<String> categories = [
-    "All",
-    "Combos",
-    "Sliders",
-    "Classics",
-  ];
+  final List<String> categories = ["All", "Combos", "Sliders", "Classics"];
   int selectedCategoryIndex = 0;
+
+  // ---------- PAGINATION ----------
+  int currentPage = 1;
+  int itemsPerPage = 10;
+  int totalItems = 40;
+
+  final ScrollController _scrollController = ScrollController();
+
+  int get totalPages => (totalItems / itemsPerPage).ceil();
+
+  List<int> get paginatedItems {
+    int startIndex = (currentPage - 1) * itemsPerPage;
+    int endIndex = startIndex + itemsPerPage;
+    if (endIndex > totalItems) endIndex = totalItems;
+
+    return List.generate(endIndex - startIndex, (i) => startIndex + i);
+  }
+
+  void changePage(int page) {
+    setState(() {
+      currentPage = page;
+    });
+
+    // ---------- AUTO SCROLL ----------
+    _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-
-    return Scaffold(
-
-      backgroundColor: AppColors.bg,
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Container(
-              alignment: Alignment.topLeft,
-                margin: const EdgeInsets.only(top: 80,left: 30),
-              height: 130,
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        backgroundColor: AppColors.bg,
+        body: CustomScrollView(
+          controller: _scrollController,
+          slivers: [
+            // ---------- HEADER ----------
+            SliverToBoxAdapter(
+              child: Container(
+                alignment: Alignment.topLeft,
+                margin: const EdgeInsets.only(top: 80, left: 30),
+                height: 90,
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                              height: 100,
-                              child: SvgPicture.asset("assets/images/sufra_logo.svg",color: AppColors.primaryColor,)),
-                          CustomText(text: "Hello, Ahmed!", size: 16, fontWeight: FontWeight.bold,color: Colors.grey,),
-                        ],
+                      child: SvgPicture.asset(
+                        "assets/images/sufra_logo.svg",
+                        color: AppColors.primaryColor,
                       ),
                     ),
                     Spacer(),
@@ -58,150 +82,203 @@ class _HomeViewState extends State<HomeView> {
                       child: CircleAvatar(
                         radius: 35,
                         backgroundColor: Colors.green,
-                      )
+                      ),
                     ),
-                  ],
-                )),
-          ),
-          // ---------- SEARCH BAR ----------
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 10,
-                      spreadRadius: 2,
-                    )
                   ],
                 ),
-                child: TextField(
-
-                  cursorColor: AppColors.primaryColor,
-                  decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-                    hintText: "Search for food",
-                    prefixIcon: Icon(Icons.search,size: 40,),
-                    enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide.none
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide.none
+              ),
+            ),
+            // ---------- SEARCH ----------
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 10,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: const TextField(
+                    decoration: InputDecoration(
+                      hintText: "Search for food",
+                      hintStyle: TextStyle(
+                        color: Colors.grey,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      prefixIcon: Icon(Icons.search),
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 20,
+                      ),
                     ),
                   ),
                 ),
-              )
+              ),
             ),
-          ),
-          // ---------- GAP ----------
-          SliverToBoxAdapter(
-            child: const Gap(20),
-          ),
-          // ---------- CATEGORIES LIST ----------
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: 50,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                itemCount: categories.length,
-                itemBuilder: (context, index) {
-                  final category = categories[index];
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        selectedCategoryIndex = index;
-                      });
-                    },
-                    child: Container(
-                      margin: const EdgeInsets.only(right: 12),
-                      padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: selectedCategoryIndex==index? AppColors.primaryColor : AppColors.cardBg,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black12,
-                            blurRadius: 10,
-                            spreadRadius: 2,
-                          )
-                        ],
-                      ),
-                      child: Center(
-                        child: Text(
-                          category,
-                          style: TextStyle(
-                            color: selectedCategoryIndex==index? AppColors.secondaryColor : AppColors.primaryColor,
+
+            const SliverToBoxAdapter(child: Gap(20)),
+
+            // ---------- CATEGORIES ----------
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: 50,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  itemCount: categories.length,
+                  itemBuilder: (context, index) {
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          selectedCategoryIndex = index;
+                          currentPage = 1;
+                        });
+                        changePage(1);
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.only(right: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 25,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: selectedCategoryIndex == index
+                              ? AppColors.primaryColor
+                              : AppColors.cardBg,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: CustomText(
+                          text: categories[index],
                             fontWeight: FontWeight.bold,
-                          ),
+                            color: selectedCategoryIndex == index
+                                ? AppColors.secondaryColor
+                                : Colors.grey,
                         ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
-          ),
-          // ---------- GAP ----------
-          SliverToBoxAdapter(
-            child: const Gap(20),
-          ),
-          // ---------- ITEMS GRID ----------
-          SliverPadding(
-            padding: const EdgeInsets.all(16.0),
-            sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,          // صفين في كل صف
-                mainAxisSpacing: 16,
-                crossAxisSpacing: 16,
-                childAspectRatio: .8,
+
+            const SliverToBoxAdapter(child: Gap(20)),
+
+            // ---------- GRID ----------
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverGrid(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 16,
+                  crossAxisSpacing: 16,
+                  childAspectRatio: .8,
+                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final itemIndex = paginatedItems[index];
+                  return CardItem(
+                    imagePath: "assets/images/food_placeholder.png",
+                    title: "Burger ${itemIndex + 1}",
+                    subtitle: "With cheese and lettuce",
+                    rating: 4.5,
+                  );
+                }, childCount: paginatedItems.length),
               ),
-              delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black12,
-                          blurRadius: 5,
-                          spreadRadius: 1,
-                        )
-                      ],
+            ),
+
+            // ---------- PAGINATION BAR ----------
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // BACK
+                    IconButton(
+                      onPressed: currentPage > 1
+                          ? () => changePage(currentPage - 1)
+                          : null,
+                      icon: const Icon(Icons.chevron_left),
                     ),
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                            child: Image.network(
-                              'https://picsum.photos/200?random=$index',
-                              fit: BoxFit.cover,
-                              width: double.infinity,
+
+                    // PAGE NUMBERS
+                    ...List.generate(totalPages, (index) {
+                      final page = index + 1;
+                      return GestureDetector(
+                        onTap: () => changePage(page),
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: currentPage == page
+                                ? AppColors.primaryColor
+                                : AppColors.cardBg,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            page.toString(),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: currentPage == page
+                                  ? AppColors.secondaryColor
+                                  : Colors.grey,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          "Food Item $index",
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
+                      );
+                    }),
+
+                    // NEXT
+                    IconButton(
+                      onPressed: currentPage < totalPages
+                          ? () => changePage(currentPage + 1)
+                          : null,
+                      icon: const Icon(Icons.chevron_right),
                     ),
-                  );
-                },
-                childCount: 20,
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+
+            const SliverToBoxAdapter(child: Gap(80)),
+          ],
+        ),
       ),
     );
   }
 }
+
+// SliverToBoxAdapter(
+// child: Container(
+// alignment: Alignment.topLeft,
+// margin: const EdgeInsets.only(top: 80,right: 40),
+// height: 130,
+// child: Row(
+// mainAxisAlignment: MainAxisAlignment.spaceBetween,
+// children: [
+// Expanded(
+// child: SizedBox(
+// height: 100,
+// child: SvgPicture.asset(
+// "assets/images/sufra_logo.svg",
+// color: AppColors.primaryColor,
+// ),
+// ),
+// ),
+// const CircleAvatar(
+// radius: 35,
+// backgroundColor: Colors.green,
+// ),
+// ],
+// ),
+// ),
+// ),
