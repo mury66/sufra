@@ -77,8 +77,9 @@ class _RootState extends State<Root> {
             curve: Curves.easeIn,
         )),
         decoration: NavBarDecoration(
+          colorBehindNavBar: Colors.transparent,
           borderRadius: BorderRadius.all(
-            Radius.circular(50),
+            Radius.circular(16),
           ),
         ),
         navBarStyle: NavBarStyle.style1,

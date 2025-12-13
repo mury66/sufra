@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hungry/core/constants/app_colors.dart';
 import 'package:hungry/core/constants/app_strings.dart';
@@ -16,7 +17,7 @@ class SplashView extends StatelessWidget {
         children: [
           Expanded(
             child: Center(
-              child: AppStrings.logo
+              child: SvgPicture.asset("assets/images/sufra_logo.svg",color: Colors.white,)
             ),
           ),
           Image.asset("assets/images/burger_splash.png")
